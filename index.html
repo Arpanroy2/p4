@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MARS • animated deep space background</title>
+  <style>
+    /* ---------- RESET & FONTS ---------- */
+    @import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Exo:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ---------- BACKGROUND SLIDESHOW (space1.jpg .. space8 like) ---------- */
+    .bg-slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -5;
+      overflow: hidden;
+    }
+
+    .bg-slideshow img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      animation: zoomBg 24s infinite;
+      filter: brightness(0.5) saturate(1.2);
+    }
+
+    /* define 8 images with different delays (crossfade) */
+    .bg-slideshow img:nth-child(1) { animation-delay: 0s; }
+    .bg-slideshow img:nth-child(2) { animation-delay: 3s; }
+    .bg-slideshow img:nth-child(3) { animation-delay: 6s; }
+    .bg-slideshow img:nth-child(4) { animation-delay: 9s; }
+    .bg-slideshow img:nth-child(5) { animation-delay: 12s; }
+    .bg-slideshow img:nth-child(6) { animation-delay: 15s; }
+    .bg-slideshow img:nth-child(7) { animation-delay: 18s; }
+    .bg-slideshow img:nth-child(8) { animation-delay: 21s; }
+
+    @keyframes zoomBg {
+      0% { opacity: 0; transform: scale(1); }
+      3% { opacity: 0.9; transform: scale(1.02); }
+      10% { opacity: 0.9; transform: scale(1.05); }
+      13% { opacity: 0; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    /* starfield overlay (extra depth) */
+    .starfield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      background-image: 
+        radial-gradient(2px 2px at 5% 10%, #fff, rgba(0,0,0,0)),
+        radial-gradient(3px 3px at 80% 30%, #ffeedd, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 33% 77%, #aaccff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 62% 42%, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 18% 93%, #ffccaa, rgba(0,0,0,0)),
+        radial-gradient(4px 4px at 47% 15%, #99ccff, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 91% 68%, #ffeedd, rgba(0,0,0,0));
+      background-size: 400px 400px;
+      opacity: 0.7;
+      z-index: -4;
+      animation: starMove 160s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes starMove {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 500px 800px, -200px 400px, 300px -300px, -600px 200px, 400px -500px, -300px 600px, 700px -100px; }
+    }
+
+    /* color-shifting planets (floating) */
+    .floating-planet {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: -3;
+      animation: floatAround 40s infinite alternate ease-in-out, huePulse 18s infinite;
+    }
+    .planet1 { top: 5%; left: -100px; background: radial-gradient(circle at 30% 30%, #c97e5b, #6b3e26); animation-duration: 50s; }
+    .planet2 { bottom: 10%; right: -50px; width: 500px; height: 500px; background: radial-gradient(circle at 20% 20%, #3a5f8b, #1a2f4b); animation-duration: 60s; }
+    .planet3 { top: 40%; right: 20%; width: 200px; height: 200px; background: radial-gradient(circle at 40% 40%, #b58a6f, #5e3e2e); animation-duration: 35s; }
+
+    @keyframes floatAround {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(80px, -60px) scale(1.2); }
+    }
+    @keyframes huePulse {
+      0% { filter: blur(80px) hue-rotate(0deg); }
+      50% { filter: blur(90px) hue-rotate(30deg); }
+      100% { filter: blur(80px) hue-rotate(0deg); }
+    }
+
+    /* ---------- MAIN CONTENT ---------- */
+    body {
+      font-family: 'Exo', sans-serif;
+      background-color: #000; /* fallback */
+      color: #fff;
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 3rem;
+      backdrop-filter: blur(2px);
+      background-color: rgba(0, 0, 0, 0.6);
+      border-left: 2px solid rgba(255, 140, 0, 0.3);
+      border-right: 2px solid rgba(255, 140, 0, 0.3);
+      box-shadow: 0 0 50px rgba(255, 69, 0, 0.2);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Orbitron', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-shadow: 0 0 15px cyan, 0 0 30px blue;
+      animation: flicker 5s infinite;
+    }
+    h1 { font-size: 4rem; text-align: center; margin-bottom: 1rem; color: #ffaa33; }
+    h2 { font-size: 2.5rem; border-left: 8px solid orangered; padding-left: 20px; margin: 3rem 0 1.5rem; background: linear-gradient(90deg, rgba(255,69,0,0.3), transparent); }
+    h3 { font-size: 1.8rem; color: #ffb347; margin: 1.8rem 0 1rem; }
+
+    @keyframes flicker {
+      0% { text-shadow: 0 0 10px cyan, 0 0 20px magenta; }
+      33% { text-shadow: 0 0 15px lime, 0 0 30px yellow; }
+      66% { text-shadow: 0 0 12px red, 0 0 25px blue; }
+      100% { text-shadow: 0 0 10px cyan, 0 0 20px magenta; }
+    }
+
+    p, li, td {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 400;
+      font-size: 1.2rem;
+      color: #f0f0d0;
+      text-shadow: 0 0 5px #ffaa00;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2rem 0;
+      background: rgba(20, 20, 30, 0.8);
+      backdrop-filter: blur(5px);
+      border: 2px solid #ff6600;
+      box-shadow: 0 0 40px rgba(255, 102, 0, 0.5);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    th {
+      background: #aa3300;
+      color: white;
+      font-family: 'Audiowide', cursive;
+      font-size: 1.2rem;
+      padding: 12px;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 10px 15px;
+      border-bottom: 1px solid #ff9933;
+    }
+    tr:hover td {
+      background: rgba(255, 140, 0, 0.3);
+      transition: 0.3s;
+    }
+
+    .section {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      border: 2px solid orangered;
+      border-radius: 30px;
+      padding: 2rem;
+      margin: 3rem 0;
+      box-shadow: 0 20px 40px rgba(255, 69, 0, 0.5), inset 0 0 30px rgba(255,215,0,0.3);
+      transform: translateY(50px);
+      opacity: 0;
+      animation: slideUp 0.9s forwards;
+      transition: all 0.3s;
+    }
+    .section:nth-child(odd) { animation-delay: 0.2s; }
+    .section:nth-child(even) { animation-delay: 0.4s; }
+
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sliding-panel {
+      overflow: hidden;
+      border-left: 5px solid cyan;
+      padding-left: 20px;
+      margin: 20px 0;
+      background: linear-gradient(90deg, rgba(0,255,255,0.1), transparent);
+      animation: slideIn 1.5s ease-out;
+    }
+    @keyframes slideIn {
+      0% { width: 0; opacity: 0; padding-left: 0; }
+      100% { width: 100%; opacity: 1; padding-left: 20px; }
+    }
+
+    /* floating action buttons */
+    .floating-buttons {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 100;
+    }
+    .float-btn {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff4500, #8b0000);
+      border: 3px solid gold;
+      color: white;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px orangered;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      animation: float 3s infinite alternate;
+      font-family: 'Audiowide', sans-serif;
+    }
+    .float-btn:hover {
+      transform: scale(1.3) rotate(15deg);
+      background: radial-gradient(circle at 70% 70%, gold, orangered);
+      box-shadow: 0 0 50px yellow;
+    }
+    @keyframes float {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-20px); }
+    }
+
+    /* big explosion button */
+    .big-explosion-btn {
+      background: radial-gradient(circle at 30% 30%, #ff5500, #aa2222);
+      border: 4px solid gold;
+      color: white;
+      font-size: 2.5rem;
+      font-family: 'Audiowide', cursive;
+      padding: 30px 50px;
+      margin: 60px auto 30px;
+      border-radius: 80px;
+      box-shadow: 0 0 80px red, 0 0 150px orange;
+      cursor: pointer;
+      transition: 0.3s;
+      display: inline-block;
+      animation: explodePulse 1.8s infinite, float 4s infinite;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+    }
+    .big-explosion-btn:hover {
+      transform: scale(1.2);
+      background: radial-gradient(circle at 70% 70%, yellow, red);
+      box-shadow: 0 0 200px white;
+    }
+    @keyframes explodePulse {
+      0% { box-shadow: 0 0 30px red, 0 0 70px orange; }
+      50% { box-shadow: 0 0 120px yellow, 0 0 200px red; background: radial-gradient(circle at 50% 50%, #ffaa00, #ff3300); }
+      100% { box-shadow: 0 0 30px red, 0 0 70px orange; }
+    }
+
+    .crash-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      font-size: 7rem;
+      color: white;
+      text-shadow: 0 0 70px red, 0 0 120px orange;
+      background: radial-gradient(circle, rgba(255,50,0,0.7) 0%, transparent 70%);
+      animation: crashEffect 0.9s forwards;
+      font-family: 'Audiowide', sans-serif;
+    }
+    @keyframes crashEffect {
+      0% { opacity: 0; transform: scale(0.1); backdrop-filter: blur(0); }
+      30% { opacity: 1; transform: scale(1.8); backdrop-filter: blur(12px); background: rgba(255,80,0,0.8); }
+      100% { opacity: 0; transform: scale(5); backdrop-filter: blur(0); }
+    }
+
+    .mars-hero {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0 40px;
+    }
+    .mars-hero img {
+      max-width: 500px;
+      width: 100%;
+      border-radius: 50%;
+      border: 5px solid orangered;
+      box-shadow: 0 0 100px #ff5500, 0 0 200px #ffaa00;
+      animation: spinSlow 60s infinite linear;
+    }
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .highlight {
+      color: #ffb347;
+      font-weight: bold;
+      text-shadow: 0 0 10px orange;
+    }
+
+    .explosion-container {
+      text-align: center;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- BACKGROUND SLIDESHOW (space images 1-8) using high-res unsplash as placeholders -->
+  <div class="bg-slideshow">
+    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop" alt="space1">
+    <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=2111&auto=format&fit=crop" alt="space2">
+    <img src="https://images.unsplash.com/photo-1541873676-a18131494184?q=80&w=2069&auto=format&fit=crop" alt="space3">
+    <img src="https://images.unsplash.com/photo-1506703719100-f0b3c5c4fb6b?q=80&w=2070&auto=format&fit=crop" alt="space4">
+    <img src="https://images.unsplash.com/photo-1444703686981-a3abbc4d4fe3?q=80&w=2070&auto=format&fit=crop" alt="space5">
+    <img src="https://images.unsplash.com/photo-1464802686167-b939a6910659?q=80&w=2050&auto=format&fit=crop" alt="space6">
+    <img src="https://images.unsplash.com/photo-1419242902214-272b3f3a0f7b?q=80&w=2013&auto=format&fit=crop" alt="space7">
+    <img src="https://images.unsplash.com/photo-1501862700950-18382cd41497?q=80&w=2012&auto=format&fit=crop" alt="space8">
+  </div>
+  <!-- starfield layer -->
+  <div class="starfield"></div>
+  <!-- floating planets -->
+  <div class="floating-planet planet1"></div>
+  <div class="floating-planet planet2"></div>
+  <div class="floating-planet planet3"></div>
+
+  <!-- floating buttons -->
+  <div class="floating-buttons">
+    <button class="float-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="back to top">↑</button>
+    <button class="float-btn" onclick="document.getElementById('basic').scrollIntoView({behavior:'smooth'})">①</button>
+    <button class="float-btn" onclick="document.getElementById('origin').scrollIntoView({behavior:'smooth'})">🌋</button>
+    <button class="float-btn" id="explodeFloatBtn" title="CRASH & EXPLODE">💥</button>
+  </div>
+
+  <!-- crash overlay -->
+  <div class="crash-overlay" id="crashOverlay">💥 MARS IMPACT 💥</div>
+
+  <!-- main container -->
+  <div class="container">
+    <!-- mars image -->
+    <div class="mars-hero">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Mars_-_August_30_2021_-_Flickr_-_Kevin_M._Gill.png" alt="Mars" onerror="this.src='https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?q=80&w=1974&auto=format&fit=crop'">
+    </div>
+
+    <h1>🔴 MARS: COMPREHENSIVE SCIENTIFIC OVERVIEW 🔴</h1>
+
+    <!-- section 1 Basic Properties -->
+    <section class="section" id="basic">
+      <h2>1. Basic Properties & Identity</h2>
+      <div class="sliding-panel">
+        <table>
+          <tr><th>Property</th><th>Value</th></tr>
+          <tr><td>Name</td><td>Mars (Roman god of war; Greek: Ares)</td></tr>
+          <tr><td>Planetary Type</td><td>Terrestrial (rocky) planet</td></tr>
+          <tr><td>Age</td><td>~4.5 billion years</td></tr>
+          <tr><td>Location</td><td>Fourth planet from Sun, between Earth and asteroid belt</td></tr>
+          <tr><td>Distance from Sun</td><td>206.7 million km (perihelion) - 249.2 million km (aphelion)</td></tr>
+          <tr><td>Average Distance</td><td>227.9 million km (1.524 AU)</td></tr>
+          <tr><td>Diameter</td><td>6,794 km (equatorial) - 0.533 × Earth</td></tr>
+          <tr><td>Mass</td><td>6.418 × 10²³ kg (0.107 Earth masses)</td></tr>
+          <tr><td>Volume</td><td>1.6318 × 10¹¹ km³ (0.151 Earth volumes)</td></tr>
+          <tr><td>Density (average)</td><td>3,934 kg/m³ (3.934 g/cm³)</td></tr>
+          <tr><td>Surface Area</td><td>144.8 million km² (28.4% of Earth's land area)</td></tr>
+          <tr><td>Albedo</td><td>0.15</td></tr>
+          <tr><td>Apparent Magnitude</td><td>-2.94 to +1.86</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2 Origin & Formation -->
+    <section class="section" id="origin">
+      <h2>2. Origin & Formation: From Quantum Foam to Red Planet</h2>
+      <p><span class="highlight">Cosmic origins:</span> Big Bang → quarks → H/He → stellar generations → supernovae.</p>
+      <p><span class="highlight">Formation timeline:</span> Dust condensation (0-1 Myr), planetesimal formation (1-3 Myr), runaway growth (1-5 Myr), core formation (<10 Myr), magma ocean solidification, late accretion (10-100 Myr), growth completion ~100 Myr.</p>
+      <p><span class="highlight">Grand Tack hypothesis</span> explains small Mars.</p>
+      <p><span class="highlight">Building blocks:</span> CAIs, chondritic silicates, volatiles. Bulk Silicate Mars: SiO₂ ~44-45%, MgO ~30-32%, FeO ~18-19%, Al₂O₃ ~2-3%.</p>
+      <p>Martian meteorites (>150) provide direct samples.</p>
+    </section>
+
+    <!-- 3 Composition -->
+    <section class="section">
+      <h2>3. Composition (Elemental & Chemical)</h2>
+      <h3>Bulk Planet</h3>
+      <table><tr><th>Element</th><th>Mass %</th></tr><tr><td>Fe</td><td>~25-30%</td></tr><tr><td>O</td><td>~30%</td></tr><tr><td>Si</td><td>~15-17%</td></tr><tr><td>Mg</td><td>~13-15%</td></tr><tr><td>S</td><td>~2-4%</td></tr></table>
+      <h3>Core composition: Fe(75-80%) + Ni(5-7%) + S(15-17%)</h3>
+      <div class="sliding-panel"><p>Crustal composition: Basalt, andesite. Isotopic ratios: D/H 9.3×10⁻⁴, ¹⁴N/¹⁵N 173, etc.</p></div>
+    </section>
+
+    <!-- 4 Internal Structure -->
+    <section class="section"><h2>4. Internal Structure & Layers</h2><pre style="color:#ffd700;">← Core (liquid Fe-FeS) radius 1,830 km
+← Mantle ~1,600 km
+← Crust 24-72 km</pre><p>Fully liquid core, no solid inner core. Crustal dichotomy & magnetization.</p></section>
+
+    <!-- 5 Energy & Heat -->
+    <section class="section"><h2>5. Energy & Heat</h2><p>Radiogenic 2-4 TW, primordial 1-2 TW, total ~3-6 TW. Heat flow 14-20 mW/m².</p></section>
+
+    <!-- 6 Temperature Profile -->
+    <section class="section"><h2>6. Temperature Profile</h2><table><tr><th>Region</th><th>Temp</th></tr><tr><td>Surface avg</td><td>210 K</td></tr><tr><td>Equator day</td><td>293 K</td></tr><tr><td>Polar winter</td><td>133 K</td></tr></table></section>
+
+    <!-- 7 Atmospheric Pressure -->
+    <section class="section"><h2>7. Atmospheric Pressure</h2><p>Surface 610 Pa (0.6% Earth). Hellas Basin 1,200 Pa, Olympus summit 30-50 Pa.</p></section>
+
+    <!-- 8 Density Profile -->
+    <section class="section"><h2>8. Density Profile</h2><p>Surface 2.7 → core 5.7-6.3 g/cm³. Whole planet avg 3.934 g/cm³.</p></section>
+
+    <!-- 9 Surface Features -->
+    <section class="section"><h2>9. Surface Features & Geology</h2><p>Olympus Mons (21.9 km), Valles Marineris, Hellas, polar caps, ancient rivers.</p></section>
+
+    <!-- 10 Magnetic Field -->
+    <section class="section"><h2>10. Magnetic Field</h2><p>No global field, crustal anomalies up to 1500 nT. Dynamo ceased ~4.0 BYA.</p></section>
+
+    <!-- 11 Atmosphere Structure -->
+    <section class="section"><h2>11. Atmosphere Structure</h2><p>CO₂ 95.32%, N₂ 2.7%, Ar 1.6%. Dust storms global.</p></section>
+
+    <!-- 12 Rotation & Orbit -->
+    <section class="section"><h2>12. Rotation & Orbit</h2><p>Orbital period 687 days, axial tilt 25.19°, sol 24h 39m.</p></section>
+
+    <!-- 13 Position in Galaxy -->
+    <section class="section"><h2>13. Position in Galaxy</h2><p>~26,660 ly from galactic center, Orion Arm.</p></section>
+
+    <!-- 14 Weather & Climate -->
+    <section class="section"><h2>14. Weather & Climate</h2><p>Dust devils, katabatic winds. Noachian warm/wet → Amazonian cold/dry.</p></section>
+
+    <!-- 15 Soil & Regolith -->
+    <section class="section"><h2>15. Soil & Regolith</h2><p>Perchlorates 0.4-0.6%, global dust composition. 2025 research: brine veins possible.</p></section>
+
+    <!-- 16 Water on Mars -->
+    <section class="section"><h2>16. Water on Mars</h2><p>Polar caps, subsurface ice, ancient rivers. Subglacial lakes (2018). D/H indicates 12-30 m GEL lost.</p></section>
+
+    <!-- 17 Life Potential -->
+    <section class="section"><h2>17. Life Potential</h2><p>Surface extreme, subsurface promising. Extremophile analogs, perchlorate tolerance up to 15%. Phosphine debate.</p></section>
+
+    <!-- 18 Moons -->
+    <section class="section"><h2>18. Moons: Phobos & Deimos</h2><p>Phobos 22.2 km, Deimos 12.6 km. Phobos decaying → ring/impact in 30-50 Myr.</p></section>
+
+    <!-- 19 Light & Emissions -->
+    <section class="section"><h2>19. Light & Emissions</h2><p>Albedo 0.15, red from iron oxides. Thermal peak ~14 µm.</p></section>
+
+    <!-- 20 Gravity -->
+    <section class="section"><h2>20. Gravity & Dynamics</h2><p>Surface gravity 3.71 m/s², escape 5.0 km/s.</p></section>
+
+    <!-- 21 Black Hole Possibility -->
+    <section class="section"><h2>21. Black Hole Possibility</h2><p>Not a candidate. Schwarzschild radius ~0.9 mm.</p></section>
+
+    <!-- 22 Evolution -->
+    <section class="section"><h2>22. Evolution: Past & Future</h2><p>Pre‑Noachian to Amazonian. Future: Phobos breakup, mantle cooling, survives Sun's red giant.</p></section>
+
+    <!-- 23 Why planet not star -->
+    <section class="section"><h2>23. Why Is It a Planet, Not a Star?</h2><p>No fusion, mass 0.0000003 solar masses.</p></section>
+
+    <!-- 24 Atomic & Quantum -->
+    <section class="section"><h2>24. Atomic & Quantum Behavior</h2><p>Core liquid Fe‑S, mantle solid, ice, gas. Quantum effects: electron transitions, radioactivity.</p></section>
+
+    <!-- 25 Large‑Scale Properties -->
+    <section class="section"><h2>25. Large‑Scale Properties</h2><p>Mass 6.418×10²³ kg, surface area 144.8 million km², atoms ~10⁴⁹.</p></section>
+
+    <!-- 26 Mysteries -->
+    <section class="section"><h2>26. Mysteries & Unsolved Questions</h2><p>Ancient climate, life, methane, dynamo, RSL. Sample return (2030s).</p></section>
+
+    <!-- 27 Summary Table -->
+    <section class="section"><h2>27. Summary Table</h2><table><tr><th>Aspect</th><th>Summary</th></tr><tr><td>Identity</td><td>Fourth planet, red</td></tr><tr><td>Atmosphere</td><td>95% CO₂, 610 Pa</td></tr><tr><td>Water</td><td>Ice, possible brines</td></tr></table></section>
+
+    <!-- EXPLOSION BUTTON (replaces dotted line) -->
+    <div class="explosion-container">
+      <button class="big-explosion-btn" id="bigExplodeBtn">💥  MARS EXPLOSION  💥</button>
+    </div>
+
+  </div> <!-- end container -->
+
+  <script>
+    function explodeAction() {
+      const overlay = document.getElementById('crashOverlay');
+      overlay.style.display = 'flex';
+      setTimeout(() => { overlay.style.display = 'none'; }, 900);
+    }
+    document.getElementById('explodeFloatBtn').addEventListener('click', explodeAction);
+    document.getElementById('bigExplodeBtn').addEventListener('click', explodeAction);
+  </script>
+</body>
+</html>
